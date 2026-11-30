@@ -1,0 +1,10 @@
+numpy
+pandas
+scipy
+matplotlib
+pyyaml
+tqdm
+tabulate
+jupyter
+# PyTorch with CUDA (RTX 4070): pip install torch --index-url https://download.pytorch.org/whl/cu124
+torch

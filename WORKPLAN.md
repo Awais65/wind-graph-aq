@@ -1,0 +1,64 @@
+# Work plan (Nov 30 to Dec 22)
+
+A = Ahmad, B = Awais. Experiments freeze **Dec 14**. Report and code release **Dec 22**.
+Rule: finish each step end to end before adding the next. A small working comparison beats a large unfinished one.
+
+## Step 1: Data and sanity checks (Nov 30 to Dec 1), DONE / in progress
+- [x] Repo, environment, data download (`scripts/download_data.sh`)
+- [x] `src/data.py`: arrays `X[T,N,F]`, wind, splits, past-only ffill, train-only scaler
+- [x] `scripts/eda_check.py`: missingness, wind diversity, calm hours, geometry, episode rates
+- [ ] **A**: verify station coordinates in `src/stations.py` against a map
+- [ ] **Both**: read `reports/eda_summary.md` and agree on the graph design (see "Decisions" below)
+- [ ] Create the private GitHub repo, push, add Ahmad as collaborator
+
+## Step 2: Windows and evaluation harness (Dec 1 to 2), owner B
+- [ ] `src/dataset.py`: PyTorch Dataset of 24 h input -> 24 h output windows
+  - inputs: scaled + forward-filled features plus mask channel(s); outputs: raw PM2.5 targets plus target mask
+  - never build a window that crosses a split boundary (train has a gap Aug 2015 -> Mar 2016)
+  - the test-period lookback may use the last 24 h of validation data
+- [ ] `src/evaluate.py`: masked MAE/RMSE at h = 1, 6, 12, 24 and averaged over 1..24, in µg/m³ (unscaled)
+- [ ] Baselines: persistence, 24 h seasonal naive -> **first numbers in `reports/results.md`**
+- [ ] Unit check: persistence MAE at h=1 should be small (~10-15 µg/m³) and grow with h
+
+## Step 3: Graph builders (Dec 1 to 3), owner A
+`src/graphs.py`, each builder returns `A[T, N, N]` (static graphs are repeated over T):
+- [ ] G0: identity (no neighbours)
+- [ ] G1: Gaussian distance kernel, thresholded, symmetric
+- [ ] G3: advection `ReLU(v_j cos(psi_j - theta_{j->i})) / d_ij`, where psi = from-direction + 180°
+  - **always add a self-loop** (avoids all-zero rows; also keeps wind speed meaningful after normalisation)
+  - calm (v < 0.5) or missing direction -> small multiple of G1
+- [ ] G2: mean of G3 over training hours (static, directed)
+- [ ] Plot G1 and G3 for one northerly and one southerly hour on the station map (check that arrows point downwind)
+
+## Step 4: Backbone (Dec 2 to 5), owner B
+- [ ] `src/models/dcrnn.py`: GRU encoder-decoder; graph conv = `sum_k (A^k X) W_k`, K=2, with A per time step `[B,T,N,N]`
+  - one operator for every condition; forward diffusion only (no A^T) for directed graphs
+  - decoder: autoregressive or direct 24-step head (pick one and keep it fixed)
+- [ ] `src/train.py --graph G1 --seed 0 --wind realistic`: Adam, masked MAE loss, early stopping on val
+- [ ] Per-station GRU and multivariate GRU baselines (G0 is effectively the per-station GRU)
+- [ ] **MILESTONE (Dec 5): table of G0 / G1 / G3 at 1/6/12/24 h, 1 seed**
+
+## Step 5: Core experiments (Dec 5 to 11), both
+- [ ] A: G4 (GAT with edge features: wind projection, distance, pollutant gap) **plus a no-wind GAT control**
+- [ ] A: PM2.5-GNN edge rule (or drop it if it ends up identical to G3)
+- [ ] A: decoder wind: realistic (frozen at t) vs oracle (true future); **control: G1 + future wind as node features**
+- [ ] B: regime evaluation: episodes (>150), onsets (+75 in 6 h), 12 h after a >90° wind shift (non-calm hours only)
+- [ ] B: station dropout: train with random node masking; test with 1/2/4 stations masked (random vs upwind)
+- [ ] B: 3 seeds for every config; DM test (Newey-West, lag h-1) vs G1; Holm correction
+
+## Step 6: Extended, only if Step 5 is done by Dec 11
+- [ ] G3-lag (transport delay per edge), edge ablations (direction / speed / pollutant gap)
+- [ ] STGCN on G1/G2; DLinear and/or Informer as graph-free references
+
+## Step 7: Freeze and write (Dec 14 to 22)
+- [ ] Dec 14: experiments frozen; all results regenerated from configs
+- [ ] Figures: station map with wind rose and learned edges, gain vs horizon, dropout curves, regime table
+- [ ] Report, code cleanup, make repo public, Dec 22
+
+## Decisions from the EDA (Nov 30)
+- 8 distinct weather sources across 12 stations (Aotizhongxin=Guanyuan, Changping=Dingling,
+  Dongsi=Nongzhanguan=Tiantan share meteorology). **Use per-station wind**; no fallback to city-mean needed.
+- Median wind speed is 1.4 m/s, so transport between stations is slow: median ~5.7 h, 65% of pairs > 3 h.
+  The transport-delay (G3-lag) and gain-vs-horizon analyses are therefore meaningful.
+- Calm (< 0.5 m/s) is 7% of station-hours; missing direction (0.4%) is mostly calm.
+- The test winter is dirtier than train (21% of station-hours > 150 vs 13%), so expect larger errors on test.
