@@ -9,3 +9,4 @@ checkpoints/
 *.pt
 .vscode/
 .idea/
+logs/
