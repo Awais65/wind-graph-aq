@@ -4,9 +4,12 @@ Wind-aware spatiotemporal GNNs for multi-station PM2.5 forecasting (AI651 projec
 This is a controlled study: the forecasting backbone stays fixed and only the station graph changes.
 
 ## Setup
+Create the virtual environment **outside** any OneDrive or Dropbox folder (it is about 5 GB
+with PyTorch, and syncing it breaks it). For example:
 ```bash
-python -m venv .venv
-.venv/Scripts/activate            # Windows (Git Bash: source .venv/Scripts/activate)
+python -m venv C:/Users/<you>/venvs/wind-graph-aq
+source C:/Users/<you>/venvs/wind-graph-aq/Scripts/activate    # Git Bash
+# PowerShell: C:\Users\<you>\venvs\wind-graph-aq\Scripts\Activate.ps1
 pip install -r requirements.txt
 pip install torch --index-url https://download.pytorch.org/whl/cu124   # GPU build
 bash scripts/download_data.sh
