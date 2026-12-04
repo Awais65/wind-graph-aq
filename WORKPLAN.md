@@ -7,7 +7,7 @@ Rule: finish each step end to end before adding the next. A small working compar
 - [x] Repo, environment, data download (`scripts/download_data.sh`)
 - [x] `src/data.py`: arrays `X[T,N,F]`, wind, splits, past-only ffill, train-only scaler
 - [x] `scripts/eda_check.py`: missingness, wind diversity, calm hours, geometry, episode rates
-- [ ] **A**: verify station coordinates in `src/stations.py` against a map
+- [x] **A**: verify station coordinates in `src/stations.py` (all 12 match Tsokov et al. 2022, Table 1)
 - [ ] **Both**: read `reports/eda_summary.md` and agree on the graph design (see "Decisions" below)
 - [ ] Create the private GitHub repo, push, add Ahmad as collaborator
 

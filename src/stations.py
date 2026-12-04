@@ -1,7 +1,10 @@
 """Station metadata for the UCI Beijing Multi-Site dataset.
 
-Coordinates are APPROXIMATE (from public station listings). TODO(Ahmad): verify each
-against a map / published station list before final results; the graphs depend on them.
+Coordinates verified (Dec 4) against published tables for this dataset; all 12 match exactly:
+  * Tsokov et al., Sustainability 14:5104 (2022), Table 1 (all 12 stations)
+  * Mirzaei & Torghabeh, Sci. Rep. 16:30388 (2026), Table 1 (Aotizhongxin, Changping,
+    Dingling, Dongsi, Guanyuan)
+Precision is 0.001 deg (~100 m), far below the 3.9 km minimum station spacing.
 """
 import numpy as np
 
