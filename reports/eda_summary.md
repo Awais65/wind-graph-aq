@@ -81,6 +81,16 @@ Weather-station groups (TEMP identical >95% of hours): 8
   - Wanliu
   - Wanshouxigong
 
+Wind groups per split (speed and direction identical >95% of hours):
+
+| split   |   wind series | largest shared group                                                 |   station-specific wind variance % |
+|:--------|--------------:|:---------------------------------------------------------------------|-----------------------------------:|
+| train   |             8 | Dongsi, Nongzhanguan, Tiantan                                        |                               38.1 |
+| val     |             6 | Aotizhongxin, Dongsi, Guanyuan, Nongzhanguan, Tiantan, Wanshouxigong |                               32.7 |
+| test    |             6 | Aotizhongxin, Dongsi, Guanyuan, Nongzhanguan, Tiantan, Wanshouxigong |                               34.7 |
+
+Train mixes both layouts; val and test have the post-Feb-2015 layout only.
+
 Per-hour agreement of wind direction across stations (mean resultant length R, 1 = all identical): median 0.71, 10th pct 0.40
 Hours where ALL stations report the same direction sector: 0.2%
 

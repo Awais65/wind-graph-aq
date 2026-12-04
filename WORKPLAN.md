@@ -7,7 +7,7 @@ Rule: finish each step end to end before adding the next. A small working compar
 - [x] Repo, environment, data download (`scripts/download_data.sh`)
 - [x] `src/data.py`: arrays `X[T,N,F]`, wind, splits, past-only ffill, train-only scaler
 - [x] `scripts/eda_check.py`: missingness, wind diversity, calm hours, geometry, episode rates
-- [ ] **A**: verify station coordinates in `src/stations.py` against a map
+- [x] **A**: verify station coordinates in `src/stations.py` (all 12 match Tsokov et al. 2022, Table 1)
 - [ ] **Both**: read `reports/eda_summary.md` and agree on the graph design (see "Decisions" below)
 - [x] Create the private GitHub repo, push, add Ahmad as collaborator
 
@@ -61,6 +61,9 @@ Rule: finish each step end to end before adding the next. A small working compar
 ## Decisions from the EDA (Nov 30)
 - 8 distinct weather sources across 12 stations (Aotizhongxin=Guanyuan, Changping=Dingling,
   Dongsi=Nongzhanguan=Tiantan share meteorology). **Use per-station wind**; no fallback to city-mean needed.
+  Per split (Dec 4): the weather station switched in Feb 2015, so val and test have only **6** wind series and
+  6 urban stations (Aotizhongxin, Dongsi, Guanyuan, Nongzhanguan, Tiantan, Wanshouxigong) share one. ~35% of
+  wind variance is still station-specific. Add **G3-city** (G3 from city-mean wind) as a control.
 - Median wind speed is 1.4 m/s, so transport between stations is slow: median ~5.7 h, 65% of pairs > 3 h.
   The transport-delay (G3-lag) and gain-vs-horizon analyses are therefore meaningful.
 - Calm (< 0.5 m/s) is 7% of station-hours; missing direction (0.4%) is mostly calm.
