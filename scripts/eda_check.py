@@ -88,6 +88,32 @@ p(f"\nWeather-station groups (TEMP identical >95% of hours): {len(groups)}")
 for g in groups:
     p(f"  - {', '.join(g)}")
 
+# The matched weather station changed in Feb 2015 (Zhang et al. 2017, Table S1), so the
+# full-period groups above mix two layouts. Group again within each split, using exact
+# wind (speed AND direction) agreement, and measure how much wind is station-specific.
+p("\nWind groups per split (speed and direction identical >95% of hours):\n")
+rows = []
+for s in SPLITS:
+    sel = split_index(times, s)
+    ws, wds = spd[sel], wd[sel]
+    wind_same = pair_matrix(lambda i, j: np.mean(
+        np.isclose(ws[:, i], ws[:, j]) & np.isclose(wds[:, i], wds[:, j])
+        & ~np.isnan(wds[:, i]) & ~np.isnan(wds[:, j])) * 100)
+    sg, seen = [], set()
+    for i in range(N):
+        if i not in seen:
+            g = [j for j in range(N) if wind_same[i, j] > 95]
+            seen.update(g)
+            sg.append(g)
+    to = np.radians(wds + 180.0)
+    uv = np.stack([ws * np.sin(to), ws * np.cos(to)], -1)
+    resid = uv - np.nanmean(uv, axis=1, keepdims=True)
+    rows.append({"split": s, "wind series": len(sg),
+                 "largest shared group": ", ".join(STATIONS[j] for j in max(sg, key=len)),
+                 "station-specific wind variance %": np.nanvar(resid) / np.nanvar(uv) * 100})
+p(pd.DataFrame(rows).set_index("split").round(1).to_markdown())
+p("\nTrain mixes both layouts; val and test have the post-Feb-2015 layout only.")
+
 # circular spread of wind direction across stations per hour
 rad = np.radians(wd)
 R = np.sqrt(np.nanmean(np.sin(rad), 1) ** 2 + np.nanmean(np.cos(rad), 1) ** 2)
