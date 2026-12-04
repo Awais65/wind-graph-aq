@@ -25,10 +25,11 @@ Rule: finish each step end to end before adding the next. A small working compar
 - [x] G0: identity (no neighbours)
 - [x] G1: Gaussian distance kernel, thresholded, symmetric
   (G0/G1 implemented in `src/graphs.py` by B to fix the interface; A adds the rest there)
-- [ ] G3: advection `ReLU(v_j cos(psi_j - theta_{j->i})) / d_ij`, where psi = from-direction + 180°
+- [x] G3: advection `ReLU(v_j cos(psi_j - theta_{j->i})) / d_ij`, where psi = from-direction + 180°
   - **always add a self-loop** (avoids all-zero rows; also keeps wind speed meaningful after normalisation)
   - calm (v < 0.5) or missing direction -> small multiple of G1
-- [ ] G2: mean of G3 over training hours (static, directed)
+- [x] G2: mean of G3 over training hours (static, directed)
+- [x] G3-city: G3 from city-mean wind (control for shared station wind)
 - [ ] Plot G1 and G3 for one northerly and one southerly hour on the station map (check that arrows point downwind)
 
 ## Step 4: Backbone (Dec 2 to 5), owner B
