@@ -30,7 +30,8 @@ Rule: finish each step end to end before adding the next. A small working compar
   - calm (v < 0.5) or missing direction -> small multiple of G1
 - [x] G2: mean of G3 over training hours (static, directed)
 - [x] G3-city: G3 from city-mean wind (control for shared station wind)
-- [ ] Plot G1 and G3 for one northerly and one southerly hour on the station map (check that arrows point downwind)
+- [x] Plot G1 and G3 for one northerly and one southerly hour on the station map (check that arrows point downwind)
+  (`scripts/plot_graphs.py` -> `reports/graphs_north_south.png`; 89% / 100% of G3 neighbour weight points downwind)
 
 ## Step 4: Backbone (Dec 2 to 5), owner B
 - [x] `src/models/dcrnn.py`: GRU encoder-decoder; graph conv = `sum_k (A^k X) W_k`, K=2, with A per time step `[B,T,N,N]`
