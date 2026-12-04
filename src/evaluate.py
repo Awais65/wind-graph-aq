@@ -112,15 +112,29 @@ def holm(pvals):
 def record(model, split, m, seed=None, note=""):
     """Append one result row to reports/results.csv (re-running the same model/split/seed replaces it)
     and regenerate reports/results.md (mean ± std over seeds)."""
+    import os, time
     REPORTS.mkdir(exist_ok=True)
     csv = REPORTS / "results.csv"
-    row = {"model": model, "split": split, "seed": -1 if seed is None else seed, "note": note, **m}
-    df = pd.read_csv(csv) if csv.exists() else pd.DataFrame()
-    if len(df):
-        df = df[~((df.model == model) & (df.split == split) & (df.seed == row["seed"]))]
-    df = pd.concat([df, pd.DataFrame([row])], ignore_index=True)
-    df.to_csv(csv, index=False)
-    write_markdown(df)
+    lock = REPORTS / ".results.lock"                  # parallel runs must not overwrite each other
+    for _ in range(600):
+        try:
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL); break
+        except FileExistsError:
+            time.sleep(0.5)
+    else:
+        fd = None                                       # stale lock (> 5 min): proceed anyway
+    try:
+        row = {"model": model, "split": split, "seed": -1 if seed is None else seed, "note": note, **m}
+        df = pd.read_csv(csv) if csv.exists() else pd.DataFrame()
+        if len(df):
+            df = df[~((df.model == model) & (df.split == split) & (df.seed == row["seed"]))]
+        df = pd.concat([df, pd.DataFrame([row])], ignore_index=True)
+        df.to_csv(csv, index=False)
+        write_markdown(df)
+    finally:
+        if fd is not None:
+            os.close(fd)
+        lock.unlink(missing_ok=True)
 
 
 def write_markdown(df):

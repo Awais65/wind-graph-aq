@@ -145,9 +145,9 @@ def main():
     run.model.eval()
     for split, ds in [("val", val_ds), ("test", test_ds)]:
         fc = collect(run.predict_ugm3, ds, batch_size=256)
-        fc.save(ROOT / "runs" / f"{name}_seed{args.seed}_{split}.npz")
         m = metrics(fc)
-        if not args.max_batches:                               # don't record smoke tests
+        if not args.max_batches:                               # smoke tests save and record nothing
+            fc.save(ROOT / "runs" / f"{name}_seed{args.seed}_{split}.npz")
             record(name, split, m, seed=args.seed, note=f"params={n_params}")
         print(f"{split:4s} " + "  ".join(f"{k}={m[k]:.1f}" for k in
                                          ["MAE@1", "MAE@6", "MAE@12", "MAE@24", "MAE_avg"]))
