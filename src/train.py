@@ -4,6 +4,8 @@ Examples:
     python -m src.train --model dcrnn --graph G1 --seed 0
     python -m src.train --model dcrnn --graph G3 --wind oracle --seed 1
     python -m src.train --model mvgru --seed 0
+    python -m src.train --model dcrnn --graph G1 --no-wind-feat --seed 0   # wind-free control
+    python -m src.train --model dcrnn --graph G3 --node-drop 4 --seed 0     # station-dropout training
     python -m src.train --model dcrnn --graph G0 --epochs 1 --max-batches 20   # smoke test
 
 Trains on train, early-stops on val MAE (µg/m³, all horizons), then evaluates the best
@@ -17,6 +19,7 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader
 
+from src.data import POLLUTANTS
 from src.dataset import PM, AQData
 from src.evaluate import ROOT, collect, metrics, record
 from src.graphs import build_graph
@@ -30,6 +33,10 @@ def parse():
     p.add_argument("--wind", default="realistic", choices=["realistic", "oracle"])
     p.add_argument("--dec-wind", action="store_true",
                    help="feed true future wind as decoder node features (oracle only; control run)")
+    p.add_argument("--no-wind-feat", action="store_true",
+                   help="zero the wind node features (WSPM, wd_sin, wd_cos); graphs still see wind")
+    p.add_argument("--node-drop", type=int, default=0,
+                   help="training only: per sample, hide the air-quality inputs of 0..K random stations")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--epochs", type=int, default=40)
     p.add_argument("--patience", type=int, default=6)
@@ -45,6 +52,31 @@ def parse():
 
 def set_seed(s):
     random.seed(s); np.random.seed(s); torch.manual_seed(s); torch.cuda.manual_seed_all(s)
+
+
+WIND_FEATURES = ["WSPM", "wd_sin", "wd_cos"]
+
+
+def aq_channels(data):
+    """Input channels an air-quality sensor outage removes: pollutant values and their obs flags.
+    Meteorology comes from separate weather stations and stays available."""
+    f = data.input_features
+    return [f.index(p) for p in POLLUTANTS] + [f.index(f"obs_{p}") for p in POLLUTANTS]
+
+
+def hide_stations(x, drop, idx):
+    """x (B, L, N, F); drop (B, N) bool -> x with the channels idx of dropped stations set to 0
+    (0 = training mean after scaling, obs flag 0 = missing), exactly like a long outage."""
+    x = x.clone()
+    x[..., idx] = torch.where(drop[:, None, :, None], torch.zeros((), device=x.device), x[..., idx])
+    return x
+
+
+def random_drop(B, N, max_k, device):
+    """(B, N) bool: each sample hides k ~ U{0..max_k} distinct random stations."""
+    k = torch.randint(0, max_k + 1, (B, 1), device=device)
+    rank = torch.rand(B, N, device=device).argsort(1).argsort(1)
+    return rank < k
 
 
 def wind_features(wind):
@@ -69,9 +101,17 @@ class Runner:
             self.model = MultivariateGRU(data.n_features, data.N, PM, H=data.H)
         self.model.to(device)
         self.L = L
+        f = data.input_features
+        self.wind_idx = [f.index(w) for w in WIND_FEATURES] if args.no_wind_feat else []
+        self.aq_idx = aq_channels(data)
 
-    def forward(self, b):
+    def forward(self, b, drop=None):
+        """drop (B, N) bool: stations whose air-quality inputs are hidden (sensor outage)."""
         x = b["x"].to(self.device)
+        if self.wind_idx:
+            x = x.clone(); x[..., self.wind_idx] = 0.0
+        if drop is not None:
+            x = hide_stations(x, drop.to(self.device), self.aq_idx)
         if self.graph is None:
             return self.model(x)
         wind = b["wind"].to(self.device)                       # (B, L+H, N, 2)
@@ -84,8 +124,8 @@ class Runner:
         extra = wind_features(wind[:, self.L:]) if self.args.dec_wind else None
         return self.model(x, A_enc, A_dec, extra)
 
-    def predict_ugm3(self, b):
-        return self.forward(b) * self.data.y_sd + self.data.y_mu
+    def predict_ugm3(self, b, drop=None):
+        return self.forward(b, drop) * self.data.y_sd + self.data.y_mu
 
 
 def masked_mae(pred_n, b, data, device):
@@ -100,6 +140,8 @@ def main():
         raise SystemExit("--dec-wind uses true future wind, so it is only allowed with --wind oracle")
     name = args.name or (f"MVGRU" if args.model == "mvgru" else
                          f"DCRNN-{args.graph}-{args.wind}" + ("-decwind" if args.dec_wind else ""))
+    if not args.name:
+        name += ("-nowindfeat" if args.no_wind_feat else "") + ("-nodedrop" if args.node_drop else "")
     set_seed(args.seed)
     device = "cuda" if torch.cuda.is_available() else "cpu"
     data = AQData()
@@ -121,7 +163,8 @@ def main():
         for i, b in enumerate(train_dl):
             if args.max_batches and i >= args.max_batches:
                 break
-            loss = masked_mae(run.forward(b), b, data, device)
+            drop = random_drop(len(b["t"]), data.N, args.node_drop, device) if args.node_drop else None
+            loss = masked_mae(run.forward(b, drop), b, data, device)
             opt.zero_grad()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(run.model.parameters(), 5.0)

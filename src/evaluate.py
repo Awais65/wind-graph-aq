@@ -97,6 +97,35 @@ def dm_test(fc_a: Forecasts, fc_b: Forecasts, h, power=1):
     return float(dm), float(p), float(d.mean())
 
 
+def dm_test_seeds(fcs_a, fcs_b, h, select=None):
+    """DM test (absolute loss) between two configurations trained with several seeds.
+
+    The loss of a configuration at each forecast origin is averaged over its seeds first, so the
+    test asks whether config A beats config B in expectation over training randomness. `select`
+    (S, H, N) bool restricts the scored points (e.g. a regime). Same Newey-West (h-1 lags) and HLN
+    correction as dm_test. Returns (dm_stat, p_value, mean_diff); negative => A more accurate.
+    """
+    k = h - 1
+    ref = fcs_a[0]
+    for f in list(fcs_a) + list(fcs_b):
+        assert np.array_equal(f.t, ref.t), "forecasts must cover the same origins"
+    m = ref.mask[:, k] if select is None else (ref.mask[:, k] & select[:, k])     # (S, N)
+    la = np.mean([np.abs(f.pred[:, k] - f.y[:, k]) for f in fcs_a], 0)
+    lb = np.mean([np.abs(f.pred[:, k] - f.y[:, k]) for f in fcs_b], 0)
+    cnt = m.sum(1)
+    keep = cnt > 0
+    d = np.where(m, la - lb, 0).sum(1)[keep] / cnt[keep]
+    T = len(d)
+    dc = d - d.mean()
+    var = dc @ dc / T
+    for lag in range(1, h):
+        var += 2 * (1 - lag / h) * (dc[lag:] @ dc[:-lag]) / T
+    dm = d.mean() / np.sqrt(max(var, 1e-12) / T)
+    dm *= np.sqrt((T + 1 - 2 * h + h * (h - 1) / T) / T)
+    p = 2 * stats.t.sf(abs(dm), df=T - 1)
+    return float(dm), float(p), float(d.mean())
+
+
 def holm(pvals):
     """Holm-Bonferroni adjusted p-values (same order as input)."""
     p = np.asarray(pvals, dtype=float)
