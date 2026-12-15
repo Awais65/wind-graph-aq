@@ -38,16 +38,24 @@ Rule: finish each step end to end before adding the next. A small working compar
   - one operator for every condition; forward diffusion only (no A^T) for directed graphs
   - decoder: autoregressive or direct 24-step head (pick one and keep it fixed)
 - [x] `src/train.py --graph G1 --seed 0 --wind realistic`: Adam, masked MAE loss, early stopping on val
-- [ ] Per-station GRU and multivariate GRU baselines (G0 is effectively the per-station GRU)
-- [ ] **MILESTONE (Dec 5): table of G0 / G1 / G3 at 1/6/12/24 h, 1 seed**
+- [x] Per-station GRU and multivariate GRU baselines (G0 is effectively the per-station GRU)
+- [x] **MILESTONE (Dec 5): table of G0 / G1 / G3 at 1/6/12/24 h, 1 seed** (done with 3 seeds)
 
 ## Step 5: Core experiments (Dec 5 to 11), both
+TA feedback on the midterm (Aleem, Dec 15): (1) control with wind data but no wind-directed edges;
+(2) finish high-pollution, wind-shift and sensor-outage tests, by horizon, over several seeds.
+- [x] (1) G1/G0 already get wind as node features = "wind but no wind edges". Added `--no-wind-feat`
+  controls (G1 and G3 without wind features) to separate wind-as-features from wind-as-edges.
+- [x] G3-city seeds 1-2, MVGRU seeds 1-2 (queued: `scripts/run_queue_step5.sh`)
 - [ ] A: G4 (GAT with edge features: wind projection, distance, pollutant gap) **plus a no-wind GAT control**
 - [ ] A: PM2.5-GNN edge rule (or drop it if it ends up identical to G3)
 - [ ] A: decoder wind: realistic (frozen at t) vs oracle (true future); **control: G1 + future wind as node features**
-- [ ] B: regime evaluation: episodes (>150), onsets (+75 in 6 h), 12 h after a >90° wind shift (non-calm hours only)
-- [ ] B: station dropout: train with random node masking; test with 1/2/4 stations masked (random vs upwind)
-- [ ] B: 3 seeds for every config; DM test (Newey-West, lag h-1) vs G1; Holm correction
+- [x] B: regime evaluation: episodes (>150), onsets (+75 in 6 h), 12 h after a >90° wind shift (non-calm hours only)
+  (`scripts/final_analysis.py` -> `reports/regimes.md`, `fig_regimes.png`, per horizon, all seeds)
+- [x] B: station dropout: train with random node masking; test with 1/2/4 stations masked (random vs upwind)
+  (`--node-drop 4`, `scripts/station_dropout.py` -> `reports/station_dropout.md`, `fig_dropout.png`)
+- [x] B: 3 seeds for every config; DM test (Newey-West, lag h-1) vs G1; Holm correction
+  (seed-averaged loss, `reports/dm_tests.md`)
 
 ## Step 6: Extended, only if Step 5 is done by Dec 11
 - [ ] G3-lag (transport delay per edge), edge ablations (direction / speed / pollutant gap)

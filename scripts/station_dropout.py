@@ -150,7 +150,7 @@ def write_report(df):
 def plot(df):
     colors = {"G0 none": "#f47230", "G1 distance": "#257de0", "G3 advection": "#ec4647",
               "G1 distance + dropout training": "#257de0", "G3 advection + dropout training": "#ec4647"}
-    fig, axes = plt.subplots(1, 2, figsize=(9, 3.4), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.8), sharey=True)
     for ax, s in zip(axes, ["random", "upwind"]):
         for model, c in colors.items():
             q = df[(df.model == model) & (df.selection == s) & (df.scored == "hidden") & (df.condition == "outage")]
@@ -163,8 +163,9 @@ def plot(df):
         ax.set_title(f"{s} stations hidden", fontsize=10)
         ax.set_xlabel("stations hidden (k)"); ax.set_xticks(KS); ax.grid(alpha=0.3)
     axes[0].set_ylabel("MAE on hidden stations (µg/m³)")
-    axes[1].legend(fontsize=7, frameon=False)
-    fig.tight_layout()
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=3, fontsize=7, frameon=False)
+    fig.tight_layout(rect=(0, 0.1, 1, 1))
     fig.savefig(REPORTS / "fig_dropout.png", dpi=200)
     print("wrote reports/station_dropout.md, .csv, fig_dropout.png")
 
