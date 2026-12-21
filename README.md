@@ -34,6 +34,7 @@ Forecasts go to `runs/` and weights to `checkpoints/` (neither is in Git). Then:
 python -m scripts.final_analysis    # reports/regimes.md, dm_tests.md, fig_regimes.png
 python -m scripts.station_dropout   # reports/station_dropout.md, .csv, fig_dropout.png
 python -m scripts.learned_graph     # reports/learned_graph.md, fig_learned_graph.png
+python -m scripts.lr_check          # reports/lr_check.md (needs G0-G4 runs trained with --lr 1e-4)
 python -m scripts.report_figures    # reports/fig_gain.png, fig_outage.png, station_groups.md
 ```
 The main table is `reports/results.md`. Settings are the defaults in `src/train.py`.
