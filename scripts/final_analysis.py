@@ -30,6 +30,8 @@ MODELS = {
     "G3-city": "DCRNN-G3-city-realistic",
     "G1 no wind feat": "DCRNN-G1-realistic-nowindfeat",
     "G3 no wind feat": "DCRNN-G3-realistic-nowindfeat",
+    "G4 learned": "DCRNN-G4-realistic",
+    "G4 learned no wind": "DCRNN-G4-nowind-realistic",
     "G3 oracle": "DCRNN-G3-oracle",
     "G1 + future wind": "DCRNN-G1-oracle-decwind",
 }
@@ -83,6 +85,9 @@ def main():
         ("G3-city", "G3 advection", "shared city wind vs per-station wind"),
         ("G1 distance", "G1 no wind feat", "value of wind as node features"),
         ("G3 no wind feat", "G1 no wind feat", "value of wind edges when the edges are the only wind input"),
+        ("G4 learned", "G1 distance", "learned wind-aware graph vs distance"),
+        ("G4 learned", "G2 prevailing", "learned graph vs best fixed graph"),
+        ("G4 learned", "G4 learned no wind", "value of wind inside the learned graph"),
         ("G3 oracle", "G1 distance", "future wind in the edges"),
         ("G1 + future wind", "G3 oracle", "future wind as features vs through edges"),
     ]
@@ -114,6 +119,7 @@ def main():
     # ---------- figure ----------
     style = {"Persistence": ("#8a96a3", "--"), "G0 none": ("#f47230", "-"), "G1 distance": ("#257de0", "-"),
              "G2 prevailing": ("#6a4ce2", "-"), "G3 advection": ("#ec4647", "-"),
+             "G4 learned": ("#1baa7a", "-"),
              "G3 oracle": ("#ec4647", ":"), "G1 + future wind": ("#257de0", ":")}
     fig, axes = plt.subplots(2, 2, figsize=(9, 6), sharex=True)
     H = np.arange(1, 25)

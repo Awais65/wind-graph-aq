@@ -16,7 +16,9 @@ Implemented here:
     G3       dynamic advection from each station's own wind, directed, hourly
     G3-city  G3 built from the city-mean wind (control: stations share wind, see EDA section 2)
     G2       mean of G3 over training hours, directed, static
-TODO: G3-lag, PM2.5-GNN rule (Step 5/6). G4 (learned GAT) lives inside the model instead.
+G4 (learned attention graph) lives in src/models/attention_graph.py, since it has parameters.
+The PM2.5-GNN edge rule (Wang et al. 2020, Eq. 5: ReLU(|v| cos(alpha) / d)) is the G3 weight, so it
+is not a separate condition. TODO (Extended): G3-lag.
 
 Advection weight of the edge j -> i (proposal, Sec. 4):
     a_ij(t) = ReLU(v_j(t) cos(psi_j(t) - theta_{j->i})) * d0 / d_ij

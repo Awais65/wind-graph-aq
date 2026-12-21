@@ -6,6 +6,8 @@ Examples:
     python -m src.train --model mvgru --seed 0
     python -m src.train --model dcrnn --graph G1 --no-wind-feat --seed 0   # wind-free control
     python -m src.train --model dcrnn --graph G3 --node-drop 4 --seed 0     # station-dropout training
+    python -m src.train --model dcrnn --graph G4 --seed 0                   # learned attention graph
+    python -m src.train --model dcrnn --graph G4-nowind --seed 0            # same, attention without wind
     python -m src.train --model dcrnn --graph G0 --epochs 1 --max-batches 20   # smoke test
 
 Trains on train, early-stops on val MAE (µg/m³, all horizons), then evaluates the best
@@ -23,7 +25,10 @@ from src.data import POLLUTANTS
 from src.dataset import PM, AQData
 from src.evaluate import ROOT, collect, metrics, record
 from src.graphs import build_graph
+from src.models.attention_graph import AttentionGraph
 from src.models.dcrnn import DCRNN, MultivariateGRU
+
+LEARNED_GRAPHS = {"G4": True, "G4-nowind": False}     # name -> attention sees wind
 
 
 def parse():
@@ -93,9 +98,14 @@ class Runner:
         self.args, self.data, self.device = args, data, device
         L = data.L
         if args.model == "dcrnn":
-            self.graph = build_graph(args.graph, data)
             self.model = DCRNN(data.n_features, PM, args.hidden, args.layers, args.K, data.H,
                                dec_extra=2 if args.dec_wind else 0)
+            if args.graph in LEARNED_GRAPHS:
+                # learned graph: a submodule of the model, so it is trained, saved and counted with it
+                self.model.graph_learner = AttentionGraph(data.input_features, LEARNED_GRAPHS[args.graph])
+                self.graph = self.model.graph_learner
+            else:
+                self.graph = build_graph(args.graph, data)
         else:
             self.graph = None
             self.model = MultivariateGRU(data.n_features, data.N, PM, H=data.H)
@@ -115,12 +125,15 @@ class Runner:
         if self.graph is None:
             return self.model(x)
         wind = b["wind"].to(self.device)                       # (B, L+H, N, 2)
-        A = self.graph(wind)                                   # (B, L+H, N, N)
+        if self.args.graph in LEARNED_GRAPHS:                  # from the inputs the model sees (after
+            A = self.graph(x, wind[:, :self.L])                # masking): (B, L, N, N), no future hours
+        else:
+            A = self.graph(wind)                               # (B, L+H, N, N)
         A_enc = A[:, :self.L]
         if self.args.wind == "oracle":
             A_dec = A[:, self.L:]
         else:                                                  # realistic: freeze at last observed hour
-            A_dec = A[:, self.L - 1:self.L].expand(-1, A.shape[1] - self.L, -1, -1)
+            A_dec = A[:, self.L - 1:self.L].expand(-1, wind.shape[1] - self.L, -1, -1)
         extra = wind_features(wind[:, self.L:]) if self.args.dec_wind else None
         return self.model(x, A_enc, A_dec, extra)
 
@@ -138,6 +151,8 @@ def main():
     args = parse()
     if args.dec_wind and args.wind != "oracle":
         raise SystemExit("--dec-wind uses true future wind, so it is only allowed with --wind oracle")
+    if args.graph in LEARNED_GRAPHS and args.wind == "oracle":
+        raise SystemExit("G4 is built from inputs up to the forecast origin; only --wind realistic is defined")
     name = args.name or (f"MVGRU" if args.model == "mvgru" else
                          f"DCRNN-{args.graph}-{args.wind}" + ("-decwind" if args.dec_wind else ""))
     if not args.name:

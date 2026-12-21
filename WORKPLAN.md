@@ -47,9 +47,14 @@ TA feedback on the midterm (Aleem, Dec 15): (1) control with wind data but no wi
 - [x] (1) G1/G0 already get wind as node features = "wind but no wind edges". Added `--no-wind-feat`
   controls (G1 and G3 without wind features) to separate wind-as-features from wind-as-edges.
 - [x] G3-city seeds 1-2, MVGRU seeds 1-2 (queued: `scripts/run_queue_step5.sh`)
-- [ ] A: G4 (GAT with edge features: wind projection, distance, pollutant gap) **plus a no-wind GAT control**
-- [ ] A: PM2.5-GNN edge rule (or drop it if it ends up identical to G3)
-- [ ] A: decoder wind: realistic (frozen at t) vs oracle (true future); **control: G1 + future wind as node features**
+- [x] A: G4 (GAT with edge features: wind projection, distance, pollutant gap) **plus a no-wind GAT control**
+  (`src/models/attention_graph.py`, `--graph G4` / `--graph G4-nowind`, +736 params; queue `scripts/run_queue_g4.sh`;
+  learned-vs-physical analysis `scripts/learned_graph.py` -> `reports/learned_graph.md`, `fig_learned_graph.png`)
+- [x] A: PM2.5-GNN edge rule: **dropped**, it is identical to G3. Wang et al. (2020) Eq. 5 is
+  S = ReLU(|v| cos(alpha) / d) with alpha the angle between source wind and edge direction = our G3 weight;
+  the rest of PM2.5-GNN (edge MLP on node states + edge attributes) is a learned graph, covered by G4.
+- [x] A: decoder wind: realistic (frozen at t) vs oracle (true future); **control: G1 + future wind as node features**
+  (done by B: `DCRNN-G3-oracle`, `DCRNN-G1-oracle-decwind`, 3 seeds)
 - [x] B: regime evaluation: episodes (>150), onsets (+75 in 6 h), 12 h after a >90° wind shift (non-calm hours only)
   (`scripts/final_analysis.py` -> `reports/regimes.md`, `fig_regimes.png`, per horizon, all seeds)
 - [x] B: station dropout: train with random node masking; test with 1/2/4 stations masked (random vs upwind)
