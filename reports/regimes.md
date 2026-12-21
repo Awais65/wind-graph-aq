@@ -2,7 +2,7 @@
 
 µg/m³, observed targets only; mean ± std over seeds (n = seeds). Regimes are defined on the
 target hour: episode PM2.5 > 150; onset = rise > 75 in 6 h; 12 h after a > 90° wind shift
-(non-calm, 3 h mean wind). Seed counts: Persistence 1, MV-GRU 3, G0 none 3, G1 distance 3, G2 prevailing 3, G3 advection 3, G3-city 3, G1 no wind feat 3, G3 no wind feat 3, G3 oracle 3, G1 + future wind 3
+(non-calm, 3 h mean wind). Seed counts: Persistence 1, MV-GRU 3, G0 none 3, G1 distance 3, G2 prevailing 3, G3 advection 3, G3-city 3, G1 no wind feat 3, G3 no wind feat 3, G4 learned 3, G4 learned no wind 3, G3 oracle 3, G1 + future wind 3
 
 ## All (100% of scored points)
 
@@ -17,6 +17,8 @@ target hour: episode PM2.5 > 150; onset = rise > 75 in 6 h; 12 h after a > 90° 
 | G3-city | 3 | 11.7 ± 0.5 | 34.4 ± 0.2 | 49.5 ± 0.5 | 62.7 ± 1.0 | 45.8 ± 0.6 |
 | G1 no wind feat | 3 | 11.6 ± 0.6 | 36.2 ± 0.4 | 51.0 ± 1.0 | 63.9 ± 1.7 | 47.1 ± 1.0 |
 | G3 no wind feat | 3 | 11.1 ± 0.0 | 34.1 ± 0.4 | 50.0 ± 0.2 | 62.9 ± 0.6 | 46.0 ± 0.3 |
+| G4 learned | 3 | 11.9 ± 0.3 | 32.9 ± 0.6 | 47.0 ± 0.8 | 60.1 ± 0.9 | 43.6 ± 0.6 |
+| G4 learned no wind | 3 | 11.7 ± 0.1 | 33.0 ± 0.8 | 47.5 ± 0.1 | 60.7 ± 0.9 | 44.1 ± 0.2 |
 | G3 oracle | 3 | 11.9 ± 0.2 | 32.1 ± 0.6 | 42.6 ± 0.1 | 52.2 ± 1.1 | 39.5 ± 0.2 |
 | G1 + future wind | 3 | 11.7 ± 0.2 | 31.0 ± 1.0 | 38.2 ± 0.8 | 41.9 ± 1.9 | 34.9 ± 0.3 |
 
@@ -33,6 +35,8 @@ target hour: episode PM2.5 > 150; onset = rise > 75 in 6 h; 12 h after a > 90° 
 | G3-city | 3 | 20.7 ± 0.4 | 69.7 ± 1.9 | 100.8 ± 6.9 | 127.1 ± 4.9 | 92.6 ± 4.8 |
 | G1 no wind feat | 3 | 21.0 ± 1.4 | 71.5 ± 7.5 | 101.4 ± 10.0 | 131.2 ± 11.6 | 94.0 ± 8.7 |
 | G3 no wind feat | 3 | 20.9 ± 0.6 | 66.7 ± 4.9 | 104.6 ± 2.7 | 132.5 ± 6.3 | 95.3 ± 1.2 |
+| G4 learned | 3 | 21.3 ± 0.3 | 67.0 ± 7.1 | 93.0 ± 13.5 | 120.5 ± 13.7 | 86.7 ± 11.0 |
+| G4 learned no wind | 3 | 21.9 ± 0.3 | 72.4 ± 5.9 | 100.5 ± 6.7 | 118.5 ± 10.3 | 90.5 ± 6.4 |
 | G3 oracle | 3 | 21.8 ± 0.7 | 73.8 ± 2.0 | 99.8 ± 2.0 | 121.4 ± 6.2 | 90.8 ± 2.7 |
 | G1 + future wind | 3 | 21.8 ± 1.2 | 72.0 ± 4.6 | 90.6 ± 1.9 | 101.2 ± 10.9 | 81.9 ± 2.0 |
 
@@ -49,6 +53,8 @@ target hour: episode PM2.5 > 150; onset = rise > 75 in 6 h; 12 h after a > 90° 
 | G3-city | 3 | 30.2 ± 1.2 | 131.9 ± 6.4 | 150.6 ± 10.6 | 156.9 ± 2.4 | 133.9 ± 6.5 |
 | G1 no wind feat | 3 | 29.3 ± 1.9 | 134.7 ± 5.8 | 154.0 ± 8.5 | 161.2 ± 11.6 | 136.2 ± 7.7 |
 | G3 no wind feat | 3 | 30.4 ± 0.8 | 132.0 ± 5.5 | 158.6 ± 3.2 | 160.5 ± 5.3 | 138.0 ± 1.6 |
+| G4 learned | 3 | 31.8 ± 1.6 | 126.5 ± 10.8 | 144.4 ± 16.4 | 154.7 ± 9.4 | 129.0 ± 11.5 |
+| G4 learned no wind | 3 | 31.1 ± 0.1 | 129.6 ± 3.6 | 146.9 ± 8.0 | 153.7 ± 11.4 | 130.2 ± 5.6 |
 | G3 oracle | 3 | 30.2 ± 1.5 | 114.3 ± 3.5 | 131.1 ± 3.5 | 158.3 ± 7.3 | 123.1 ± 1.4 |
 | G1 + future wind | 3 | 29.7 ± 0.8 | 114.6 ± 7.4 | 123.0 ± 3.7 | 131.9 ± 11.7 | 112.5 ± 1.1 |
 
@@ -65,5 +71,7 @@ target hour: episode PM2.5 > 150; onset = rise > 75 in 6 h; 12 h after a > 90° 
 | G3-city | 3 | 11.5 ± 0.4 | 33.9 ± 0.3 | 46.9 ± 1.0 | 54.0 ± 0.7 | 42.1 ± 0.5 |
 | G1 no wind feat | 3 | 11.5 ± 0.5 | 35.8 ± 0.6 | 48.9 ± 1.8 | 55.2 ± 0.8 | 43.5 ± 1.0 |
 | G3 no wind feat | 3 | 10.9 ± 0.1 | 34.3 ± 0.3 | 48.4 ± 0.4 | 55.1 ± 1.0 | 43.1 ± 0.2 |
+| G4 learned | 3 | 11.6 ± 0.3 | 32.7 ± 0.3 | 45.4 ± 0.4 | 51.5 ± 0.8 | 40.3 ± 0.6 |
+| G4 learned no wind | 3 | 11.4 ± 0.1 | 32.6 ± 0.3 | 45.1 ± 1.5 | 51.6 ± 0.9 | 40.3 ± 0.8 |
 | G3 oracle | 3 | 11.7 ± 0.2 | 30.3 ± 0.1 | 39.1 ± 0.7 | 46.6 ± 1.4 | 36.1 ± 0.5 |
 | G1 + future wind | 3 | 11.3 ± 0.1 | 28.9 ± 0.5 | 34.8 ± 0.4 | 37.1 ± 1.9 | 31.6 ± 0.6 |

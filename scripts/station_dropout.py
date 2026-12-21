@@ -34,8 +34,10 @@ CONFIGS = {   # label -> (graph, node_drop trained)
     "G0 none": ("G0", False),
     "G1 distance": ("G1", False),
     "G3 advection": ("G3", False),
+    "G4 learned": ("G4", False),
     "G1 distance + dropout training": ("G1", True),
     "G3 advection + dropout training": ("G3", True),
+    "G4 learned + dropout training": ("G4", True),
 }
 
 
@@ -148,7 +150,8 @@ def write_report(df):
 
 
 def plot(df):
-    colors = {"G0 none": "#f47230", "G1 distance": "#257de0", "G3 advection": "#ec4647",
+    colors = {"G0 none": "#f47230", "G1 distance": "#257de0", "G3 advection": "#ec4647", "G4 learned": "#1baa7a",
+              "G4 learned + dropout training": "#1baa7a",
               "G1 distance + dropout training": "#257de0", "G3 advection + dropout training": "#ec4647"}
     fig, axes = plt.subplots(1, 2, figsize=(9, 3.8), sharey=True)
     for ax, s in zip(axes, ["random", "upwind"]):

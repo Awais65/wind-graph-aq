@@ -17,17 +17,38 @@ python -m src.data                # -> data/processed/beijing.npz
 python -m scripts.eda_check       # -> reports/eda_summary.md
 ```
 
+## Reproduce the results
+```bash
+python -m scripts.run_baselines                                  # persistence, seasonal naive
+python -m src.train --model mvgru --seed 0                       # graph-free baseline
+python -m src.train --graph G1 --seed 0                          # G0, G1, G2, G3, G3-city, G4, G4-nowind
+python -m src.train --graph G3 --wind oracle --seed 0            # graph from true future wind
+python -m src.train --graph G1 --wind oracle --dec-wind --seed 0 # future wind as decoder input
+python -m src.train --graph G1 --no-wind-feat --seed 0           # no wind in the station inputs
+python -m src.train --graph G3 --node-drop 4 --seed 0            # station-dropout training
+```
+Every configuration uses seeds 0, 1 and 2. The queues we ran are `scripts/run_queue.sh`,
+`run_queue_step5.sh` and `run_queue_g4.sh` (each takes the Python path as its argument).
+Forecasts go to `runs/` and weights to `checkpoints/` (neither is in Git). Then:
+```bash
+python -m scripts.final_analysis    # reports/regimes.md, dm_tests.md, fig_regimes.png
+python -m scripts.station_dropout   # reports/station_dropout.md, .csv, fig_dropout.png
+python -m scripts.learned_graph     # reports/learned_graph.md, fig_learned_graph.png
+python -m scripts.report_figures    # reports/fig_gain.png, fig_outage.png, station_groups.md
+```
+The main table is `reports/results.md`. Settings are the defaults in `src/train.py`.
+
 ## Layout
 ```
-src/stations.py    station list, coordinates, distance/bearing
-src/data.py        loading, splits, past-only imputation, scaling
-src/graphs.py      G0-G4 adjacency builders            (TODO)
-src/models/        baselines, DCRNN-style backbone    (TODO)
-src/train.py       single entry point                  (TODO)
-src/evaluate.py    metrics, regimes, DM test           (TODO)
-scripts/           data download, EDA, experiment runners
-configs/           one YAML file per experiment
-reports/           EDA output, result tables, figures
+src/stations.py                 station list, coordinates, distance/bearing
+src/data.py, src/dataset.py     loading, splits, past-only filling, scaling, 24 h windows
+src/graphs.py                   G0-G3 and G3-city adjacency builders
+src/models/dcrnn.py             DCRNN-style backbone, multivariate GRU
+src/models/attention_graph.py   G4 learned graph and its no-wind control
+src/train.py                    single entry point for training
+src/evaluate.py, src/regimes.py metrics, DM test, Holm correction, regime definitions
+scripts/                        data download, EDA, run queues, analysis, figures
+reports/                        result tables and figures
 ```
 
 ## Data contract (shared by everyone's code)

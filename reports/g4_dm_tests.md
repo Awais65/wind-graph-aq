@@ -1,3 +1,6 @@
+> Superseded by `dm_tests.md` and `regimes.md`, which analyse all models together (Holm over 132 tests).
+> Kept as the record of the first G4 run.
+
 # Diebold-Mariano tests (test set)
 
 Note: G4 analysis only. Models: G1, G2 (retrained locally with seeds 0-2; test MAE matches the
